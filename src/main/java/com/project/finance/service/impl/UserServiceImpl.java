@@ -25,7 +25,7 @@ public class UserServiceImpl implements UserService {
     public UserResponseDTO registerUser(UserRegistrationRequestDTO requestDTO) {
 
         if (userRepository.existsByEmail(requestDTO.getEmail())) {
-            // global exception handler remaining
+
             throw new IllegalArgumentException("Email is already in use");
         }
 
@@ -36,10 +36,10 @@ public class UserServiceImpl implements UserService {
                 requestDTO.getRole()
         );
 
-        // Save to database
+
         User savedUser = userRepository.save(user);
 
-        // Map Entity back to Response DTO
+
         return new UserResponseDTO(savedUser);
     }
 }

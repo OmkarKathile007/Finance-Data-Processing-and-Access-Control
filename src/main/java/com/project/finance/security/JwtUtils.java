@@ -23,7 +23,7 @@ public class JwtUtils {
     @Value("${jwt.expiration}")
     private long jwtExpiration;
 
-    // 1. Generate a token for a user
+
     public String generateToken(UserDetails userDetails) {
         return Jwts.builder()
                 .subject(userDetails.getUsername()) // We use email as username
@@ -33,18 +33,18 @@ public class JwtUtils {
                 .compact();
     }
 
-    // 2. Extract the username (email) from the token
+
     public String extractUsername(String token) {
         return extractClaim(token, Claims::getSubject);
     }
 
-    // 3. Validate if the token is completely valid
+
     public boolean isTokenValid(String token, UserDetails userDetails) {
         final String username = extractUsername(token);
         return (username.equals(userDetails.getUsername())) && !isTokenExpired(token);
     }
 
-    // --- Helper Methods Below ---
+
 
     private boolean isTokenExpired(String token) {
         return extractExpiration(token).before(new Date());

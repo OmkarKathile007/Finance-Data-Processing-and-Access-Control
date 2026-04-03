@@ -42,7 +42,7 @@ public class FinancialRecordController {
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
-    // Admin and Analyst can view individual records
+
 //    @GetMapping
 //    @PreAuthorize("hasAnyRole('ADMIN', 'ANALYST')")
 //    public ResponseEntity<List<FinancialRecordResponseDTO>> getAllRecords(
