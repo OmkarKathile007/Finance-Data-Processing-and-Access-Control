@@ -18,7 +18,7 @@ public class FinancialRecordResponseDTO {
     public FinancialRecordResponseDTO() {
     }
 
-g
+
     public FinancialRecordResponseDTO(FinancialRecord record) {
         this.id = record.getId();
         this.amount = record.getAmount();

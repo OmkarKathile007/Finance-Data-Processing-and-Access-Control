@@ -1,0 +1,60 @@
+package com.project.finance.controller;
+
+
+
+import com.project.finance.dto.FinancialRecordRequestDTO;
+import com.project.finance.dto.FinancialRecordResponseDTO;
+import com.project.finance.security.CustomUserDetails;
+import com.project.finance.service.FinancialRecordService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api/records")
+public class FinancialRecordController {
+
+    private final FinancialRecordService recordService;
+
+    public FinancialRecordController(FinancialRecordService recordService) {
+        this.recordService = recordService;
+    }
+
+    // Only Admin can create records
+    @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<FinancialRecordResponseDTO> createRecord(
+            @Valid @RequestBody FinancialRecordRequestDTO requestDTO,
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
+
+        FinancialRecordResponseDTO response = recordService.createRecord(requestDTO, userDetails.getUser().getId());
+        return new ResponseEntity<>(response, HttpStatus.CREATED);
+    }
+
+    // Admin and Analyst can view individual records
+    @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'ANALYST')")
+    public ResponseEntity<List<FinancialRecordResponseDTO>> getAllRecords(
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
+
+        List<FinancialRecordResponseDTO> records = recordService.getAllRecords(userDetails.getUser().getId());
+        return ResponseEntity.ok(records);
+    }
+
+    // Everyone (Viewer, Analyst, Admin) can view the summary dashboard
+    @GetMapping("/summary")
+    @PreAuthorize("hasAnyRole('ADMIN', 'ANALYST', 'VIEWER')")
+    public ResponseEntity<Map<String, BigDecimal>> getDashboardSummary(
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
+
+        Map<String, BigDecimal> summary = recordService.getDashboardSummary(userDetails.getUser().getId());
+        return ResponseEntity.ok(summary);
+    }
+}
