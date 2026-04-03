@@ -14,6 +14,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.data.domain.Page;
+//import io.swagger.v3.oas.annotations.Parameter;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -60,7 +61,7 @@ public class FinancialRecordController {
             @RequestParam(required = false) LocalDate endDate,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
-            @AuthenticationPrincipal CustomUserDetails userDetails) {
+             @AuthenticationPrincipal CustomUserDetails userDetails) {
 
         Page<FinancialRecordResponseDTO> records = recordService.getAllRecords(
                 userDetails.getUser().getId(), type, category, startDate, endDate, page, size);
@@ -72,7 +73,7 @@ public class FinancialRecordController {
     @GetMapping("/summary")
     @PreAuthorize("hasAnyRole('ADMIN', 'ANALYST', 'VIEWER')")
     public ResponseEntity<Map<String, BigDecimal>> getDashboardSummary(
-            @AuthenticationPrincipal CustomUserDetails userDetails) {
+             @AuthenticationPrincipal CustomUserDetails userDetails) {
 
         Map<String, BigDecimal> summary = recordService.getDashboardSummary(userDetails.getUser().getId());
         return ResponseEntity.ok(summary);
