@@ -11,4 +11,6 @@ public interface FinancialRecordService {
     FinancialRecordResponseDTO createRecord(FinancialRecordRequestDTO requestDTO, Long userId);
     List<FinancialRecordResponseDTO> getAllRecords(Long userId);
     Map<String, BigDecimal> getDashboardSummary(Long userId);
+    FinancialRecordResponseDTO updateRecord(Long id, FinancialRecordRequestDTO requestDTO, Long userId);
+    void deleteRecord(Long id, Long userId);
 }

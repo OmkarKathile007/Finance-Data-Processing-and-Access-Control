@@ -68,4 +68,31 @@ public class FinancialRecordServiceImpl implements FinancialRecordService {
 
         return summary;
     }
+
+    @Override
+    public FinancialRecordResponseDTO updateRecord(Long id, FinancialRecordRequestDTO requestDTO, Long userId) {
+        // Fetch the record ONLY if it belongs to the logged-in user
+        FinancialRecord record = recordRepository.findByIdAndUserId(id, userId)
+                .orElseThrow(() -> new IllegalArgumentException("Record not found or you do not have permission to modify it"));
+
+        // Update the fields
+        record.setAmount(requestDTO.getAmount());
+        record.setType(requestDTO.getType());
+        record.setCategory(requestDTO.getCategory());
+        record.setTransactionDate(requestDTO.getTransactionDate());
+        record.setNotes(requestDTO.getNotes());
+
+        // Save the updated entity
+        FinancialRecord updatedRecord = recordRepository.save(record);
+        return new FinancialRecordResponseDTO(updatedRecord);
+    }
+
+    @Override
+    public void deleteRecord(Long id, Long userId) {
+        // Ensure the record exists and belongs to the user before deleting
+        FinancialRecord record = recordRepository.findByIdAndUserId(id, userId)
+                .orElseThrow(() -> new IllegalArgumentException("Record not found or you do not have permission to delete it"));
+
+        recordRepository.delete(record);
+    }
 }

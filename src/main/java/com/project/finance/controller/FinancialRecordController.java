@@ -57,4 +57,25 @@ public class FinancialRecordController {
         Map<String, BigDecimal> summary = recordService.getDashboardSummary(userDetails.getUser().getId());
         return ResponseEntity.ok(summary);
     }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<FinancialRecordResponseDTO> updateRecord(
+            @PathVariable Long id,
+            @Valid @RequestBody FinancialRecordRequestDTO requestDTO,
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
+
+        FinancialRecordResponseDTO response = recordService.updateRecord(id, requestDTO, userDetails.getUser().getId());
+        return ResponseEntity.ok(response);
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> deleteRecord(
+            @PathVariable Long id,
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
+
+        recordService.deleteRecord(id, userDetails.getUser().getId());
+        return ResponseEntity.noContent().build(); // 204 No Content is standard for successful deletions
+    }
 }
