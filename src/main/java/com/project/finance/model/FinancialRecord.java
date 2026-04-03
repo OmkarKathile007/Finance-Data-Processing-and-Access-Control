@@ -3,12 +3,19 @@ package com.project.finance.model;
 
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.SQLDelete;
+import org.hibernate.annotations.SQLRestriction;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "financial_records")
+// 1. Override the default DELETE SQL command to be an UPDATE instead
+@SQLDelete(sql = "UPDATE financial_records SET is_deleted = true WHERE id=?")
+// 2. Automatically append "AND is_deleted = false" to all SELECT queries
+@SQLRestriction("is_deleted = false")
 public class FinancialRecord {
 
     @Id
@@ -30,6 +37,9 @@ public class FinancialRecord {
 
     @Column(length = 500)
     private String notes;
+
+    @Column(name = "is_deleted", nullable = false, columnDefinition = "boolean default false")
+    private boolean isDeleted = false;
 
     // A user can have many records. This maps the foreign key 'user_id'
     @ManyToOne(fetch = FetchType.LAZY)
@@ -91,6 +101,14 @@ public class FinancialRecord {
 
     public LocalDate getTransactionDate() {
         return transactionDate;
+    }
+
+    public boolean isDeleted() {
+        return isDeleted;
+    }
+
+    public void setDeleted(boolean deleted) {
+        isDeleted = deleted;
     }
 
     public void setTransactionDate(LocalDate transactionDate) {

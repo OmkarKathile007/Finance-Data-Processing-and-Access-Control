@@ -1,6 +1,8 @@
 package com.project.finance.service.impl;
 
 
+import com.project.finance.dto.DashboardSummaryDTO;
+import com.project.finance.model.Role;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -55,15 +57,17 @@ public class FinancialRecordServiceImpl implements FinancialRecordService {
 
 
 
-    @Override
-    public Page<FinancialRecordResponseDTO> getAllRecords(Long userId, TransactionType type, String category, LocalDate startDate, LocalDate endDate, int page, int size) {
-        //Pageable object, sorting by transaction date descending (newest first)
-        Pageable pageable = PageRequest.of(page, size, Sort.by("transactionDate").descending());
-
-        // The .map() method on a Page object applies the conversion to every item inside it
-        return recordRepository.findFilteredRecords(userId, type, category, startDate, endDate, pageable)
-                .map(FinancialRecordResponseDTO::new);
-    }
+//    @Override
+//    public Page<FinancialRecordResponseDTO> getAllRecords(Long userId, Role role, TransactionType type, String category, LocalDate startDate, LocalDate endDate, String keyword, int page, int size) {
+//        //Pageable object, sorting by transaction date descending (newest first)
+//        Pageable pageable = PageRequest.of(page, size, Sort.by("transactionDate").descending());
+//
+//        Long queryUserId = (role == Role.ADMIN) ? null : userId;
+//
+//        // Pass the keyword into the repository call
+//        return recordRepository.findFilteredRecords(queryUserId, type, category, startDate, endDate, keyword, pageable)
+//                .map(FinancialRecordResponseDTO::new);
+//    }
 
 
     @Override
@@ -78,6 +82,17 @@ public class FinancialRecordServiceImpl implements FinancialRecordService {
         summary.put("netBalance", netBalance);
 
         return summary;
+    }
+
+    @Override
+    public Page<FinancialRecordResponseDTO> getAllRecords(Long userId, Role role, TransactionType type, String category, LocalDate startDate, LocalDate endDate, String keyword, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("transactionDate").descending());
+
+        Long queryUserId = (role == Role.ADMIN) ? null : userId;
+
+        // Pass the keyword into the repository call
+        return recordRepository.findFilteredRecords(queryUserId, type, category, startDate, endDate, keyword, pageable)
+                .map(FinancialRecordResponseDTO::new);
     }
 
     @Override
@@ -103,6 +118,76 @@ public class FinancialRecordServiceImpl implements FinancialRecordService {
         // Ensure the record exists and belongs to the user before deleting
         FinancialRecord record = recordRepository.findByIdAndUserId(id, userId)
                 .orElseThrow(() -> new IllegalArgumentException("Record not found or you do not have permission to delete it"));
+
+        recordRepository.delete(record);
+    }
+
+
+
+//    @Override
+//    public Page<FinancialRecordResponseDTO> getAllRecords(Long userId, Role role, TransactionType type, String category, LocalDate startDate, LocalDate endDate, int page, int size) {
+//        Pageable pageable = PageRequest.of(page, size, Sort.by("transactionDate").descending());
+//
+//        // If Admin, pass null for userId to fetch ALL records
+//        Long queryUserId = (role == Role.ADMIN) ? null : userId;
+//
+//        return recordRepository.findFilteredRecords(queryUserId, type, category, startDate, endDate, pageable)
+//                .map(FinancialRecordResponseDTO::new);
+//    }
+
+
+
+
+    @Override
+    public DashboardSummaryDTO getDashboardSummary(Long userId, Role role) {
+        Long queryUserId = (role == Role.ADMIN) ? null : userId;
+
+        // standard totals
+        BigDecimal totalIncome = recordRepository.calculateTotalByTypeAndUserId(TransactionType.INCOME, queryUserId);
+        BigDecimal totalExpense = recordRepository.calculateTotalByTypeAndUserId(TransactionType.EXPENSE, queryUserId);
+        BigDecimal netBalance = totalIncome.subtract(totalExpense);
+
+        // 2. Get category-wise expenses
+        List<FinancialRecordRepository.CategoryTotal> categoryTotals =
+                recordRepository.findCategoryWiseTotals(TransactionType.EXPENSE, queryUserId);
+
+        // 3. Convert List of projections into a Map<String, BigDecimal>
+        Map<String, BigDecimal> expensesByCategory = new HashMap<>();
+        for (FinancialRecordRepository.CategoryTotal ct : categoryTotals) {
+            expensesByCategory.put(ct.getCategory(), ct.getTotal());
+        }
+
+        return new DashboardSummaryDTO(totalIncome, totalExpense, netBalance, expensesByCategory);
+    }
+
+    @Override
+    public FinancialRecordResponseDTO updateRecord(Long id, FinancialRecordRequestDTO requestDTO, Long userId, Role role) {
+        // Use findById instead of findByIdAndUserId so Admins can fetch any record
+        FinancialRecord record = recordRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Record not found"));
+
+        // Enforce data isolation: If not admin, you must own the record
+        if (role != Role.ADMIN && !record.getUser().getId().equals(userId)) {
+            throw new IllegalArgumentException("You do not have permission to modify this record");
+        }
+
+        record.setAmount(requestDTO.getAmount());
+        record.setType(requestDTO.getType());
+        record.setCategory(requestDTO.getCategory());
+        record.setTransactionDate(requestDTO.getTransactionDate());
+        record.setNotes(requestDTO.getNotes());
+
+        return new FinancialRecordResponseDTO(recordRepository.save(record));
+    }
+
+    @Override
+    public void deleteRecord(Long id, Long userId, Role role) {
+        FinancialRecord record = recordRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Record not found"));
+
+        if (role != Role.ADMIN && !record.getUser().getId().equals(userId)) {
+            throw new IllegalArgumentException("You do not have permission to delete this record");
+        }
 
         recordRepository.delete(record);
     }

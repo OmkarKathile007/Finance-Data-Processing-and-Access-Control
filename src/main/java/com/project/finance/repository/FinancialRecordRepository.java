@@ -18,31 +18,42 @@ import java.util.Optional;
 
 @Repository
 public interface FinancialRecordRepository extends JpaRepository<FinancialRecord, Long> {
-
+    public interface CategoryTotal {
+        String getCategory();
+        BigDecimal getTotal();
+    }
 
     List<FinancialRecord> findAllByUserId(Long userId);
 
 
     Optional<FinancialRecord> findByIdAndUserId(Long id, Long userId);
 
-    @Query("SELECT COALESCE(SUM(f.amount), 0) FROM FinancialRecord f WHERE f.user.id = :userId AND f.type = :type")
+    @Query("SELECT COALESCE(SUM(f.amount), 0) FROM FinancialRecord f WHERE (:userId IS NULL OR f.user.id = :userId) AND f.type = :type")
     BigDecimal calculateTotalByTypeAndUserId(@Param("type") TransactionType type, @Param("userId") Long userId);
 
-
-
-    @Query("SELECT f FROM FinancialRecord f WHERE f.user.id = :userId " +
+    @Query("SELECT f FROM FinancialRecord f WHERE (:userId IS NULL OR f.user.id = :userId) " +
             "AND (:type IS NULL OR f.type = :type) " +
             "AND (CAST(:category AS text) IS NULL OR LOWER(f.category) LIKE LOWER(CONCAT('%', CAST(:category AS text), '%'))) " +
             "AND (CAST(:startDate AS date) IS NULL OR f.transactionDate >= :startDate) " +
-            "AND (CAST(:endDate AS date) IS NULL OR f.transactionDate <= :endDate)")
+            "AND (CAST(:endDate AS date) IS NULL OR f.transactionDate <= :endDate) " +
+            "AND (CAST(:keyword AS text) IS NULL OR LOWER(f.category) LIKE LOWER(CONCAT('%', CAST(:keyword AS text), '%')) OR LOWER(f.notes) LIKE LOWER(CONCAT('%', CAST(:keyword AS text), '%')))")
     Page<FinancialRecord> findFilteredRecords(
             @Param("userId") Long userId,
             @Param("type") TransactionType type,
             @Param("category") String category,
             @Param("startDate") LocalDate startDate,
             @Param("endDate") LocalDate endDate,
+            @Param("keyword") String keyword, // <-- NEW PARAMETER
             Pageable pageable
     );
+
+
+    @Query("SELECT f.category AS category, SUM(f.amount) AS total " +
+            "FROM FinancialRecord f " +
+            "WHERE (:userId IS NULL OR f.user.id = :userId) AND f.type = :type " +
+            "GROUP BY f.category")
+    List<CategoryTotal> findCategoryWiseTotals(@Param("type") TransactionType type, @Param("userId") Long userId);
+
 
 
 }

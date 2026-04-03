@@ -2,6 +2,7 @@ package com.project.finance.controller;
 
 
 
+import com.project.finance.dto.DashboardSummaryDTO;
 import com.project.finance.dto.FinancialRecordRequestDTO;
 import com.project.finance.dto.FinancialRecordResponseDTO;
 import com.project.finance.model.TransactionType;
@@ -59,12 +60,13 @@ public class FinancialRecordController {
             @RequestParam(required = false) String category,
             @RequestParam(required = false) LocalDate startDate,
             @RequestParam(required = false) LocalDate endDate,
+            @RequestParam(required = false) String keyword,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
              @AuthenticationPrincipal CustomUserDetails userDetails) {
 
         Page<FinancialRecordResponseDTO> records = recordService.getAllRecords(
-                userDetails.getUser().getId(), type, category, startDate, endDate, page, size);
+                userDetails.getUser().getId(), userDetails.getUser().getRole(), type, category, startDate, endDate, keyword, page, size);
 
         return ResponseEntity.ok(records);
     }
@@ -72,10 +74,12 @@ public class FinancialRecordController {
     // Everyone (Viewer, Analyst, Admin) can view the summary dashboard
     @GetMapping("/summary")
     @PreAuthorize("hasAnyRole('ADMIN', 'ANALYST', 'VIEWER')")
-    public ResponseEntity<Map<String, BigDecimal>> getDashboardSummary(
+    public ResponseEntity<DashboardSummaryDTO> getDashboardSummary(
              @AuthenticationPrincipal CustomUserDetails userDetails) {
 
-        Map<String, BigDecimal> summary = recordService.getDashboardSummary(userDetails.getUser().getId());
+        DashboardSummaryDTO summary = recordService.getDashboardSummary(
+                userDetails.getUser().getId(), userDetails.getUser().getRole());
+
         return ResponseEntity.ok(summary);
     }
 
@@ -86,7 +90,8 @@ public class FinancialRecordController {
             @Valid @RequestBody FinancialRecordRequestDTO requestDTO,
             @AuthenticationPrincipal CustomUserDetails userDetails) {
 
-        FinancialRecordResponseDTO response = recordService.updateRecord(id, requestDTO, userDetails.getUser().getId());
+        FinancialRecordResponseDTO response = recordService.updateRecord(
+                id, requestDTO, userDetails.getUser().getId(), userDetails.getUser().getRole());
         return ResponseEntity.ok(response);
     }
 
@@ -96,9 +101,11 @@ public class FinancialRecordController {
             @PathVariable Long id,
             @AuthenticationPrincipal CustomUserDetails userDetails) {
 
-        recordService.deleteRecord(id, userDetails.getUser().getId());
+        recordService.deleteRecord(id, userDetails.getUser().getId(), userDetails.getUser().getRole());
         return ResponseEntity.noContent().build();
     }
+
+
 
 
 
