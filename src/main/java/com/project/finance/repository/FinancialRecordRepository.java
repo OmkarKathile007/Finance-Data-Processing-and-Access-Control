@@ -8,6 +8,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -26,16 +28,19 @@ public interface FinancialRecordRepository extends JpaRepository<FinancialRecord
     @Query("SELECT COALESCE(SUM(f.amount), 0) FROM FinancialRecord f WHERE f.user.id = :userId AND f.type = :type")
     BigDecimal calculateTotalByTypeAndUserId(@Param("type") TransactionType type, @Param("userId") Long userId);
 
+
+
     @Query("SELECT f FROM FinancialRecord f WHERE f.user.id = :userId " +
             "AND (:type IS NULL OR f.type = :type) " +
             "AND (CAST(:category AS text) IS NULL OR LOWER(f.category) LIKE LOWER(CONCAT('%', CAST(:category AS text), '%'))) " +
             "AND (CAST(:startDate AS date) IS NULL OR f.transactionDate >= :startDate) " +
             "AND (CAST(:endDate AS date) IS NULL OR f.transactionDate <= :endDate)")
-    List<FinancialRecord> findFilteredRecords(
+    Page<FinancialRecord> findFilteredRecords(
             @Param("userId") Long userId,
             @Param("type") TransactionType type,
             @Param("category") String category,
             @Param("startDate") LocalDate startDate,
-            @Param("endDate") LocalDate endDate
+            @Param("endDate") LocalDate endDate,
+            Pageable pageable
     );
 }

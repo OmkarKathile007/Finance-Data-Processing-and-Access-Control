@@ -1,7 +1,10 @@
 package com.project.finance.service.impl;
 
 
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import com.project.finance.dto.FinancialRecordRequestDTO;
 import com.project.finance.dto.FinancialRecordResponseDTO;
 import com.project.finance.model.FinancialRecord;
@@ -18,6 +21,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+
+//import static jdk.internal.jrtfs.JrtFileAttributeView.AttrID.size;
 
 @Service
 public class FinancialRecordServiceImpl implements FinancialRecordService {
@@ -51,12 +56,15 @@ public class FinancialRecordServiceImpl implements FinancialRecordService {
 
 
     @Override
-    public List<FinancialRecordResponseDTO> getAllRecords(Long userId, TransactionType type, String category, LocalDate startDate, LocalDate endDate) {
-        // dynamic query!
-        return recordRepository.findFilteredRecords(userId, type, category, startDate, endDate).stream()
-                .map(FinancialRecordResponseDTO::new)
-                .collect(Collectors.toList());
+    public Page<FinancialRecordResponseDTO> getAllRecords(Long userId, TransactionType type, String category, LocalDate startDate, LocalDate endDate, int page, int size) {
+        //Pageable object, sorting by transaction date descending (newest first)
+        Pageable pageable = PageRequest.of(page, size, Sort.by("transactionDate").descending());
+
+        // The .map() method on a Page object applies the conversion to every item inside it
+        return recordRepository.findFilteredRecords(userId, type, category, startDate, endDate, pageable)
+                .map(FinancialRecordResponseDTO::new);
     }
+
 
     @Override
     public Map<String, BigDecimal> getDashboardSummary(Long userId) {

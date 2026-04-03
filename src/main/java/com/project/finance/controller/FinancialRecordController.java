@@ -13,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.data.domain.Page;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -52,15 +53,17 @@ public class FinancialRecordController {
 
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'ANALYST')")
-    public ResponseEntity<List<FinancialRecordResponseDTO>> getAllRecords(
+    public ResponseEntity<Page<FinancialRecordResponseDTO>> getAllRecords(
             @RequestParam(required = false) TransactionType type,
             @RequestParam(required = false) String category,
             @RequestParam(required = false) LocalDate startDate,
             @RequestParam(required = false) LocalDate endDate,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
             @AuthenticationPrincipal CustomUserDetails userDetails) {
 
-        List<FinancialRecordResponseDTO> records = recordService.getAllRecords(
-                userDetails.getUser().getId(), type, category, startDate, endDate);
+        Page<FinancialRecordResponseDTO> records = recordService.getAllRecords(
+                userDetails.getUser().getId(), type, category, startDate, endDate, page, size);
 
         return ResponseEntity.ok(records);
     }
