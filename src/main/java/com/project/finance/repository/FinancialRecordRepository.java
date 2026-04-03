@@ -43,4 +43,6 @@ public interface FinancialRecordRepository extends JpaRepository<FinancialRecord
             @Param("endDate") LocalDate endDate,
             Pageable pageable
     );
+
+
 }

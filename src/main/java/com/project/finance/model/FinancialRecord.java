@@ -15,7 +15,7 @@ public class FinancialRecord {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, precision = 12, scale = 2) // E.g., 9999999999.99
+    @Column(nullable = false, precision = 12, scale = 2) //
     private BigDecimal amount;
 
     @Enumerated(EnumType.STRING)
