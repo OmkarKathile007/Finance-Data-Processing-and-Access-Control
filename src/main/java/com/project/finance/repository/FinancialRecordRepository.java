@@ -10,6 +10,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -22,8 +23,19 @@ public interface FinancialRecordRepository extends JpaRepository<FinancialRecord
 
     Optional<FinancialRecord> findByIdAndUserId(Long id, Long userId);
 
-    // Custom JPQL query for dashboard aggregations
-    // COALESCE ensures we get 0 instead of null if there are no records
     @Query("SELECT COALESCE(SUM(f.amount), 0) FROM FinancialRecord f WHERE f.user.id = :userId AND f.type = :type")
     BigDecimal calculateTotalByTypeAndUserId(@Param("type") TransactionType type, @Param("userId") Long userId);
+
+    @Query("SELECT f FROM FinancialRecord f WHERE f.user.id = :userId " +
+            "AND (:type IS NULL OR f.type = :type) " +
+            "AND (CAST(:category AS text) IS NULL OR LOWER(f.category) LIKE LOWER(CONCAT('%', CAST(:category AS text), '%'))) " +
+            "AND (CAST(:startDate AS date) IS NULL OR f.transactionDate >= :startDate) " +
+            "AND (CAST(:endDate AS date) IS NULL OR f.transactionDate <= :endDate)")
+    List<FinancialRecord> findFilteredRecords(
+            @Param("userId") Long userId,
+            @Param("type") TransactionType type,
+            @Param("category") String category,
+            @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate
+    );
 }

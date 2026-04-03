@@ -13,6 +13,7 @@ import com.project.finance.service.FinancialRecordService;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -47,10 +48,12 @@ public class FinancialRecordServiceImpl implements FinancialRecordService {
         return new FinancialRecordResponseDTO(savedRecord);
     }
 
+
+
     @Override
-    public List<FinancialRecordResponseDTO> getAllRecords(Long userId) {
-        // Fetch entities and map them to DTOs
-        return recordRepository.findAllByUserId(userId).stream()
+    public List<FinancialRecordResponseDTO> getAllRecords(Long userId, TransactionType type, String category, LocalDate startDate, LocalDate endDate) {
+        // dynamic query!
+        return recordRepository.findFilteredRecords(userId, type, category, startDate, endDate).stream()
                 .map(FinancialRecordResponseDTO::new)
                 .collect(Collectors.toList());
     }
@@ -75,14 +78,14 @@ public class FinancialRecordServiceImpl implements FinancialRecordService {
         FinancialRecord record = recordRepository.findByIdAndUserId(id, userId)
                 .orElseThrow(() -> new IllegalArgumentException("Record not found or you do not have permission to modify it"));
 
-        // Update the fields
+
         record.setAmount(requestDTO.getAmount());
         record.setType(requestDTO.getType());
         record.setCategory(requestDTO.getCategory());
         record.setTransactionDate(requestDTO.getTransactionDate());
         record.setNotes(requestDTO.getNotes());
 
-        // Save the updated entity
+
         FinancialRecord updatedRecord = recordRepository.save(record);
         return new FinancialRecordResponseDTO(updatedRecord);
     }
@@ -95,4 +98,6 @@ public class FinancialRecordServiceImpl implements FinancialRecordService {
 
         recordRepository.delete(record);
     }
+
+
 }

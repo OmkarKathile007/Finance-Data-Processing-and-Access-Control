@@ -4,6 +4,7 @@ package com.project.finance.controller;
 
 import com.project.finance.dto.FinancialRecordRequestDTO;
 import com.project.finance.dto.FinancialRecordResponseDTO;
+import com.project.finance.model.TransactionType;
 import com.project.finance.security.CustomUserDetails;
 import com.project.finance.service.FinancialRecordService;
 import jakarta.validation.Valid;
@@ -14,6 +15,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
@@ -39,12 +41,27 @@ public class FinancialRecordController {
     }
 
     // Admin and Analyst can view individual records
+//    @GetMapping
+//    @PreAuthorize("hasAnyRole('ADMIN', 'ANALYST')")
+//    public ResponseEntity<List<FinancialRecordResponseDTO>> getAllRecords(
+//            @AuthenticationPrincipal CustomUserDetails userDetails) {
+//
+//        List<FinancialRecordResponseDTO> records = recordService.getAllRecords(userDetails.getUser().getId());
+//        return ResponseEntity.ok(records);
+//    }
+
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'ANALYST')")
     public ResponseEntity<List<FinancialRecordResponseDTO>> getAllRecords(
+            @RequestParam(required = false) TransactionType type,
+            @RequestParam(required = false) String category,
+            @RequestParam(required = false) LocalDate startDate,
+            @RequestParam(required = false) LocalDate endDate,
             @AuthenticationPrincipal CustomUserDetails userDetails) {
 
-        List<FinancialRecordResponseDTO> records = recordService.getAllRecords(userDetails.getUser().getId());
+        List<FinancialRecordResponseDTO> records = recordService.getAllRecords(
+                userDetails.getUser().getId(), type, category, startDate, endDate);
+
         return ResponseEntity.ok(records);
     }
 
@@ -76,6 +93,9 @@ public class FinancialRecordController {
             @AuthenticationPrincipal CustomUserDetails userDetails) {
 
         recordService.deleteRecord(id, userDetails.getUser().getId());
-        return ResponseEntity.noContent().build(); // 204 No Content is standard for successful deletions
+        return ResponseEntity.noContent().build();
     }
+
+
+
 }
