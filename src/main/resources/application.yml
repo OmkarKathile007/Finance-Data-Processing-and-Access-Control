@@ -1,0 +1,23 @@
+#spring.application.name=finance
+
+spring:
+  application:
+    name: finance-backend
+  datasource:
+    url: jdbc:postgresql://localhost:5432/finance_db
+    username: postgres
+    password:
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+# temporarily disable
+security:
+  basic:
+    enabled: false
