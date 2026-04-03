@@ -23,7 +23,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
 
                         .requestMatchers("/api/users/register").permitAll()
-
+                        .requestMatchers("/error").permitAll()
                         .anyRequest().authenticated()
                 );
 
