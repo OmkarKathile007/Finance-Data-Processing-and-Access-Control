@@ -16,13 +16,15 @@ spring:
       hibernate:
         format_sql: true
         dialect: org.hibernate.dialect.PostgreSQLDialect
-  jwt:
-    # This is a randomly generated 256-bit hex key
-    secret: 4A614E645267556B58703273357638792F423F4528482B4D6251655468576D5A
-    # Token expiration time in milliseconds (86400000 ms = 24 hours)
-    expiration: 86400000
+
 
 # temporarily disable
 security:
   basic:
     enabled: false
+
+jwt:
+    # This is a randomly generated 256-bit hex key
+  secret: 4A614E645267556B58703273357638792F423F4528482B4D6251655468576D5A
+    # Token expiration time in milliseconds (86400000 ms = 24 hours)
+  expiration: 86400000
