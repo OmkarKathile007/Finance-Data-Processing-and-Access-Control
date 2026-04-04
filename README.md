@@ -124,33 +124,6 @@ flowchart TD
 ```
 
 
-## 🗄️ Database Design
-
-```mermaid
-erDiagram
-    USER {
-        bigint id PK
-        varchar email UK
-        varchar password
-        varchar role
-        boolean is_active
-        timestamp created_at
-    }
-
-    FINANCIAL_RECORD {
-        bigint id PK
-        decimal amount
-        varchar type
-        varchar category
-        date transaction_date
-        varchar notes
-        boolean is_deleted
-        timestamp created_at
-        bigint user_id FK
-    }
-
-    USER ||--o{ FINANCIAL_RECORD : "creates"
-```
 
 **Key Design Decisions:**
 - `role` stored as `ENUM STRING` (`VIEWER`, `ANALYST`, `ADMIN`) — readable and queryable
