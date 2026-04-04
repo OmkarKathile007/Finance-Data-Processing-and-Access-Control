@@ -15,12 +15,9 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.data.domain.Page;
-//import io.swagger.v3.oas.annotations.Parameter;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.List;
-import java.util.Map;
+
 
 @RestController
 @RequestMapping("/api/records")
@@ -42,8 +39,6 @@ public class FinancialRecordController {
         FinancialRecordResponseDTO response = recordService.createRecord(requestDTO, userDetails.getUser().getId());
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
-
-
 
 
     @GetMapping

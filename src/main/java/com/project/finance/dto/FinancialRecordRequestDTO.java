@@ -23,7 +23,7 @@ public class FinancialRecordRequestDTO {
     @NotNull(message = "Transaction date is required")
     private LocalDate transactionDate;
 
-    private String notes; // Optional
+    private String notes;
 
     public FinancialRecordRequestDTO() {
     }

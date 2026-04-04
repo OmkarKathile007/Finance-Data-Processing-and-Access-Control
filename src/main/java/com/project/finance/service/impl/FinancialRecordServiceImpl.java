@@ -16,7 +16,6 @@ import com.project.finance.repository.FinancialRecordRepository;
 import com.project.finance.repository.UserRepository;
 import com.project.finance.service.FinancialRecordService;
 import org.springframework.stereotype.Service;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.HashMap;
@@ -24,7 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-//import static jdk.internal.jrtfs.JrtFileAttributeView.AttrID.size;
+
 
 @Service
 public class FinancialRecordServiceImpl implements FinancialRecordService {
@@ -57,19 +56,6 @@ public class FinancialRecordServiceImpl implements FinancialRecordService {
 
 
 
-//    @Override
-//    public Page<FinancialRecordResponseDTO> getAllRecords(Long userId, Role role, TransactionType type, String category, LocalDate startDate, LocalDate endDate, String keyword, int page, int size) {
-//        //Pageable object, sorting by transaction date descending (newest first)
-//        Pageable pageable = PageRequest.of(page, size, Sort.by("transactionDate").descending());
-//
-//        Long queryUserId = (role == Role.ADMIN) ? null : userId;
-//
-//        // Pass the keyword into the repository call
-//        return recordRepository.findFilteredRecords(queryUserId, type, category, startDate, endDate, keyword, pageable)
-//                .map(FinancialRecordResponseDTO::new);
-//    }
-
-
     @Override
     public Map<String, BigDecimal> getDashboardSummary(Long userId) {
         BigDecimal totalIncome = recordRepository.calculateTotalByTypeAndUserId(TransactionType.INCOME, userId);
@@ -86,11 +72,11 @@ public class FinancialRecordServiceImpl implements FinancialRecordService {
 
     @Override
     public Page<FinancialRecordResponseDTO> getAllRecords(Long userId, Role role, TransactionType type, String category, LocalDate startDate, LocalDate endDate, String keyword, int page, int size) {
+
         Pageable pageable = PageRequest.of(page, size, Sort.by("transactionDate").descending());
 
         Long queryUserId = (role == Role.ADMIN||role==Role.ANALYST) ? null : userId;
 
-        // Pass the keyword into the repository call
         return recordRepository.findFilteredRecords(queryUserId, type, category, startDate, endDate, keyword, pageable)
                 .map(FinancialRecordResponseDTO::new);
     }
@@ -123,26 +109,11 @@ public class FinancialRecordServiceImpl implements FinancialRecordService {
     }
 
 
-
-//    @Override
-//    public Page<FinancialRecordResponseDTO> getAllRecords(Long userId, Role role, TransactionType type, String category, LocalDate startDate, LocalDate endDate, int page, int size) {
-//        Pageable pageable = PageRequest.of(page, size, Sort.by("transactionDate").descending());
-//
-//        // If Admin, pass null for userId to fetch ALL records
-//        Long queryUserId = (role == Role.ADMIN) ? null : userId;
-//
-//        return recordRepository.findFilteredRecords(queryUserId, type, category, startDate, endDate, pageable)
-//                .map(FinancialRecordResponseDTO::new);
-//    }
-
-
-
-
     @Override
     public DashboardSummaryDTO getDashboardSummary(Long userId, Role role) {
         Long queryUserId = (role == Role.ADMIN)||(role == Role.ANALYST) ||(role == Role.VIEWER)  ? null : userId;
 
-        // standard totals
+
         BigDecimal totalIncome = recordRepository.calculateTotalByTypeAndUserId(TransactionType.INCOME, queryUserId);
         BigDecimal totalExpense = recordRepository.calculateTotalByTypeAndUserId(TransactionType.EXPENSE, queryUserId);
         BigDecimal netBalance = totalIncome.subtract(totalExpense);
@@ -178,6 +149,7 @@ public class FinancialRecordServiceImpl implements FinancialRecordService {
 
     @Override
     public FinancialRecordResponseDTO updateRecord(Long id, FinancialRecordRequestDTO requestDTO, Long userId, Role role) {
+
         // Use findById instead of findByIdAndUserId so Admins can fetch any record
         FinancialRecord record = recordRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Record not found"));

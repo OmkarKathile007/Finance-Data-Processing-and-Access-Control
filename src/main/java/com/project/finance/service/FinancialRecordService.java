@@ -16,22 +16,18 @@ import java.util.Map;
 public interface FinancialRecordService {
     FinancialRecordResponseDTO createRecord(FinancialRecordRequestDTO requestDTO, Long userId);
 
-    //    List<FinancialRecordResponseDTO> getAllRecords(Long userId);
     Map<String, BigDecimal> getDashboardSummary(Long userId);
 
     FinancialRecordResponseDTO updateRecord(Long id, FinancialRecordRequestDTO requestDTO, Long userId);
 
     void deleteRecord(Long id, Long userId);
 
-
-
     FinancialRecordResponseDTO updateRecord(Long id, FinancialRecordRequestDTO requestDTO, Long userId, Role role);
 
     void deleteRecord(Long id, Long userId, Role role);
 
-
-
     DashboardSummaryDTO getDashboardSummary(Long userId, Role role);
+
     Page<FinancialRecordResponseDTO> getAllRecords(Long userId, Role role, TransactionType type, String category, LocalDate startDate, LocalDate endDate, String keyword, int page, int size);
 
 

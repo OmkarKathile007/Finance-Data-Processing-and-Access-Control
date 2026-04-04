@@ -55,4 +55,12 @@ public class RateLimitFilter extends OncePerRequestFilter {
         // 4. Proceed to the next filter/controller if they are within limits
         filterChain.doFilter(request, response);
     }
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) throws ServletException {
+        String path = request.getRequestURI();
+        return path.startsWith("/swagger-ui") ||
+                path.startsWith("/v3/api-docs") ||
+                path.startsWith("/swagger-resources") ||
+                path.startsWith("/webjars");
+    }
 }

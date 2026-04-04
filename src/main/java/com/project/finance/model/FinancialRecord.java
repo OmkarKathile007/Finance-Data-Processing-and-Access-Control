@@ -66,7 +66,6 @@ public class FinancialRecord {
     }
 
 
-
     public Long getId() {
         return id;
     }

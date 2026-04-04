@@ -1,8 +1,5 @@
 package com.project.finance.service;
 
-
-//package com.zorvyn.finance.service;
-
 import org.springframework.stereotype.Service;
 
 import java.util.concurrent.ConcurrentHashMap;
@@ -13,7 +10,7 @@ public class RateLimiterService {
     private static final int MAX_REQUESTS = 10;
     private static final long WINDOW_TIME_MS = 60000; // 1 minute
 
-    // Thread-safe map to store the request history. Key = userId or IP address
+    // Thread-safe map to store the request history
     private final ConcurrentHashMap<String, RateLimitInfo> requestTracker = new ConcurrentHashMap<>();
 
     public boolean isAllowed(String key) {

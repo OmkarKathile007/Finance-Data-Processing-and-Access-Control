@@ -44,7 +44,7 @@ public class UserController {
                 new UsernamePasswordAuthenticationToken(requestDTO.getEmail(), requestDTO.getPassword())
         );
 
-        // we get here, credentials are correct. Generate the token.
+        // get here, credentials are correct. Generate the token.
         CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
         String token = jwtUtils.generateToken(userDetails);
 

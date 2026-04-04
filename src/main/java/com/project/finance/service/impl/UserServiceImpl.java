@@ -32,7 +32,6 @@ public class UserServiceImpl implements UserService {
             throw new IllegalArgumentException("Email is already in use");
         }
 
-        // Map DTO to Entity
         User user = new User(
                 requestDTO.getEmail(),
                 passwordEncoder.encode(requestDTO.getPassword()),
