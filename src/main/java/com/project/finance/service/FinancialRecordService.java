@@ -23,11 +23,7 @@ public interface FinancialRecordService {
 
     void deleteRecord(Long id, Long userId);
 
-//    Page<FinancialRecordResponseDTO> getAllRecords(Long userId, TransactionType type, String category, LocalDate startDate, LocalDate endDate, int page, int size);
 
-//    Page<FinancialRecordResponseDTO> getAllRecords(Long userId, Role role, TransactionType type, String category, LocalDate startDate, LocalDate endDate, int page, int size);
-
-//    java.util.Map<String, java.math.BigDecimal> getDashboardSummary(Long userId, Role role);
 
     FinancialRecordResponseDTO updateRecord(Long id, FinancialRecordRequestDTO requestDTO, Long userId, Role role);
 

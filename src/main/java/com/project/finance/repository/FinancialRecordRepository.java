@@ -16,10 +16,15 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
+
 @Repository
 public interface FinancialRecordRepository extends JpaRepository<FinancialRecord, Long> {
     public interface CategoryTotal {
         String getCategory();
+        BigDecimal getTotal();
+    }
+    public interface AggregateResult {
+        String getLabel();
         BigDecimal getTotal();
     }
 
@@ -43,7 +48,7 @@ public interface FinancialRecordRepository extends JpaRepository<FinancialRecord
             @Param("category") String category,
             @Param("startDate") LocalDate startDate,
             @Param("endDate") LocalDate endDate,
-            @Param("keyword") String keyword, // <-- NEW PARAMETER
+            @Param("keyword") String keyword,
             Pageable pageable
     );
 
@@ -53,6 +58,21 @@ public interface FinancialRecordRepository extends JpaRepository<FinancialRecord
             "WHERE (:userId IS NULL OR f.user.id = :userId) AND f.type = :type " +
             "GROUP BY f.category")
     List<CategoryTotal> findCategoryWiseTotals(@Param("type") TransactionType type, @Param("userId") Long userId);
+
+    // Fetch 5 most recent records globally
+    List<FinancialRecord> findTop5ByOrderByTransactionDateDesc();
+
+    //  query for Monthly trends (Last 6 months)
+    @Query(value = "SELECT TO_CHAR(transaction_date, 'YYYY-MM') AS label, SUM(amount) AS total " +
+            "FROM financial_records WHERE type = :typeString AND is_deleted = false " +
+            "GROUP BY label ORDER BY label DESC LIMIT 6", nativeQuery = true)
+    List<AggregateResult> findMonthlyTrends(@Param("typeString") String typeString);
+
+    //  query for Weekly trends (Last 4 weeks)
+    @Query(value = "SELECT TO_CHAR(transaction_date, 'IYYY-IW') AS label, SUM(amount) AS total " +
+            "FROM financial_records WHERE type = :typeString AND is_deleted = false " +
+            "GROUP BY label ORDER BY label DESC LIMIT 4", nativeQuery = true)
+    List<AggregateResult> findWeeklyTrends(@Param("typeString") String typeString);
 
 
 

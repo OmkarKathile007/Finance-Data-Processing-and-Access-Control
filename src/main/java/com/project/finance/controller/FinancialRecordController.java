@@ -44,14 +44,7 @@ public class FinancialRecordController {
     }
 
 
-//    @GetMapping
-//    @PreAuthorize("hasAnyRole('ADMIN', 'ANALYST')")
-//    public ResponseEntity<List<FinancialRecordResponseDTO>> getAllRecords(
-//            @AuthenticationPrincipal CustomUserDetails userDetails) {
-//
-//        List<FinancialRecordResponseDTO> records = recordService.getAllRecords(userDetails.getUser().getId());
-//        return ResponseEntity.ok(records);
-//    }
+
 
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'ANALYST')")

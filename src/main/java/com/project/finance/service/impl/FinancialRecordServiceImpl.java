@@ -88,7 +88,7 @@ public class FinancialRecordServiceImpl implements FinancialRecordService {
     public Page<FinancialRecordResponseDTO> getAllRecords(Long userId, Role role, TransactionType type, String category, LocalDate startDate, LocalDate endDate, String keyword, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("transactionDate").descending());
 
-        Long queryUserId = (role == Role.ADMIN) ? null : userId;
+        Long queryUserId = (role == Role.ADMIN||role==Role.ANALYST) ? null : userId;
 
         // Pass the keyword into the repository call
         return recordRepository.findFilteredRecords(queryUserId, type, category, startDate, endDate, keyword, pageable)
@@ -140,24 +140,40 @@ public class FinancialRecordServiceImpl implements FinancialRecordService {
 
     @Override
     public DashboardSummaryDTO getDashboardSummary(Long userId, Role role) {
-        Long queryUserId = (role == Role.ADMIN) ? null : userId;
+        Long queryUserId = (role == Role.ADMIN)||(role == Role.ANALYST) ||(role == Role.VIEWER)  ? null : userId;
 
         // standard totals
         BigDecimal totalIncome = recordRepository.calculateTotalByTypeAndUserId(TransactionType.INCOME, queryUserId);
         BigDecimal totalExpense = recordRepository.calculateTotalByTypeAndUserId(TransactionType.EXPENSE, queryUserId);
         BigDecimal netBalance = totalIncome.subtract(totalExpense);
 
-        // 2. Get category-wise expenses
+        // Get category-wise expenses
         List<FinancialRecordRepository.CategoryTotal> categoryTotals =
                 recordRepository.findCategoryWiseTotals(TransactionType.EXPENSE, queryUserId);
 
-        // 3. Convert List of projections into a Map<String, BigDecimal>
+        //  Convert List of projections into a Map<String, BigDecimal>
         Map<String, BigDecimal> expensesByCategory = new HashMap<>();
         for (FinancialRecordRepository.CategoryTotal ct : categoryTotals) {
             expensesByCategory.put(ct.getCategory(), ct.getTotal());
         }
+        //  Get Trends (Passing the enum as a String for the native query)
+        Map<String, BigDecimal> monthlyTrends = new HashMap<>();
+        for (FinancialRecordRepository.AggregateResult ar : recordRepository.findMonthlyTrends(TransactionType.EXPENSE.name())) {
+            monthlyTrends.put(ar.getLabel(), ar.getTotal());
+        }
 
-        return new DashboardSummaryDTO(totalIncome, totalExpense, netBalance, expensesByCategory);
+        Map<String, BigDecimal> weeklyTrends = new HashMap<>();
+        for (FinancialRecordRepository.AggregateResult ar : recordRepository.findWeeklyTrends(TransactionType.EXPENSE.name())) {
+            weeklyTrends.put(ar.getLabel(), ar.getTotal());
+        }
+
+        //  Get Recent Activity
+        List<FinancialRecordResponseDTO> recentActivity = recordRepository.findTop5ByOrderByTransactionDateDesc()
+                .stream()
+                .map(FinancialRecordResponseDTO::new)
+                .collect(Collectors.toList());
+
+        return new DashboardSummaryDTO(totalIncome, totalExpense, netBalance, expensesByCategory,monthlyTrends,weeklyTrends,recentActivity);
     }
 
     @Override
